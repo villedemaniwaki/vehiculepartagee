@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b5fa5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<meta name="robots" content="noindex">
+<title>Voiture partagée · Journal de bord</title>
+</head>
+<body class="large">
+<header><div class="hwrap">
+  <div class="logo"><img src="logo.png" alt="Ville de Maniwaki" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'M'}))"></div>
+  <div><p class="ville">Ville de Maniwaki</p><h1 id="titre">Voiture partagée</h1></div>
+</div></header>
+<main>
+<section class="carte" id="vConnexion">
+  <h2>Journal de bord</h2>
+  <p class="small">Réservé aux gestionnaires du véhicule.</p>
+  <form id="fc" novalidate>
+    <div class="q"><label for="email">Courriel</label><input type="email" id="email" autocomplete="username" required></div>
+    <div class="q"><label for="mdp">Mot de passe</label><input type="password" id="mdp" autocomplete="current-password" required></div>
+    <button type="submit" id="bConnexion">Se connecter</button>
+    <div class="msg" id="msgC" role="status" aria-live="polite"></div>
+  </form>
+</section>
+
+<div id="vJournal" class="cache">
+  <div class="stats" id="stats"></div>
+  <section class="carte">
+    <div class="barre">
+      <h2 style="margin:0">Journal de bord</h2>
+      <div class="actions">
+        <button class="sec" id="bCsv" type="button">Exporter en CSV</button>
+        <button class="sec" id="bDeco" type="button">Se déconnecter</button>
+      </div>
+    </div>
+    <div class="filtres">
+      <div><label for="fTexte">Rechercher</label><input type="text" id="fTexte" placeholder="Nom, destination, remarque…"></div>
+      <div><label for="fDu">Du</label><input type="date" id="fDu"></div>
+      <div><label for="fAu">Au</label><input type="date" id="fAu"></div>
+      <label class="coche"><input type="checkbox" id="fDommage"> Dommages seulement</label>
+    </div>
+    <div class="scroll"><table class="stack" id="tbl">
+      <thead><tr><th>Date du départ</th><th>Nom</th><th>Destination ou motif</th><th class="n">Km au départ</th><th class="n">Km parcourus</th><th>Essence</th><th>Propreté</th><th>Dommage</th><th>Remarques</th></tr></thead>
+      <tbody id="lignes"><tr><td colspan="9">Chargement…</td></tr></tbody>
+    </table></div>
+    <p class="small" id="info"></p>
+  </section>
+</div>
+</main>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js"></script>
+<script src="journal.js"></script>
+</body>
+</html>
