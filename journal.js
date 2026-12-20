@@ -24,6 +24,13 @@
   }
 
   async function charger() {
+    const { data: ok } = await sb.rpc('est_gestionnaire');
+    if (ok === false) {
+      const { data: u } = await sb.auth.getUser();
+      $('lignes').innerHTML = '<tr><td colspan="9">Vous êtes connecté avec ' + esc(u?.user?.email) +
+        ', mais ce courriel n\'est pas inscrit comme gestionnaire. Ajoutez-le dans Supabase (table « gestionnaires »).</td></tr>';
+      return;
+    }
     const { data, error } = await sb.from('fiches').select('*').order('created_at', { ascending: false }).limit(5000);
     if (error) { $('lignes').innerHTML = '<tr><td colspan="9">Impossible de lire les fiches.</td></tr>'; return; }
     // Km parcourus = km du départ suivant − km de ce départ
