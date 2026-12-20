@@ -8,11 +8,12 @@ avec son courriel et son mot de passe.
 | Fichier | Rôle |
 |---|---|
 | `index.html`, `app.js` | Fiche à remplir (ouverte par le code QR) |
-| `journal.html`, `journal.js` | Journal de bord protégé, version ordinateur : filtres, km parcourus, export CSV |
+| `journal.html`, `journal.js` | Journal de bord protégé, version ordinateur : filtres, km parcourus, export PDF |
 | `styles.css` | Thème aux couleurs de la Ville (3 couleurs en haut du fichier) |
 | `config.js` | Adresse et clé publique Supabase |
 | `sql/schema.sql` | Table, règles de sécurité et fonctions |
-| `logo.png` | Logo de la Ville (à ajouter ; un « M » s'affiche sinon) |
+| `logo.png` | Logo de la Ville (blanc, sur fond bleu) |
+| `sql/employes.sql` | Liste des employés pour la liste déroulante du nom |
 
 ## Mise en place (environ 20 minutes)
 

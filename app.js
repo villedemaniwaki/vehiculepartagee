@@ -12,8 +12,24 @@
   const sb = configure ? window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, { auth: { persistSession: false } }) : null;
   if (!sb) msg("L'application n'est pas encore reliée à la base de données (voir config.js).", false);
 
-  // Nom mémorisé sur ce téléphone
-  try { const n = localStorage.getItem('vp-nom'); if (n) $('nom').value = n; } catch (e) {}
+  // Liste déroulante des employés (table « employes » dans Supabase).
+  // Si la liste est vide ou introuvable, un champ texte libre la remplace.
+  let memo = '';
+  try { memo = localStorage.getItem('vp-nom') || ''; } catch (e) {}
+  function champTexte() {
+    const i = Object.assign(document.createElement('input'), { type: 'text', id: 'nom', maxLength: 100, autocomplete: 'name', value: memo });
+    $('nom').replaceWith(i);
+  }
+  async function chargerNoms() {
+    if (!sb) return champTexte();
+    const { data, error } = await sb.from('employes').select('nom').order('nom');
+    if (error || !data || !data.length) return champTexte();
+    const sel = $('nom');
+    sel.innerHTML = '<option value="">Choisissez votre nom</option>';
+    for (const { nom } of data) sel.add(new Option(nom, nom));
+    if (data.some(r => r.nom === memo)) sel.value = memo;
+  }
+  chargerNoms();
 
   const majDommage = () => $('boiteDommage').classList.toggle('cache', !$('dOui').checked);
   document.querySelectorAll('input[name="dommage"]').forEach(r => r.addEventListener('change', majDommage));
@@ -37,7 +53,7 @@
     const nom = $('nom').value.trim();
     const km = $('km').value.trim();
     const dommage = $('dOui').checked;
-    if (!nom) { msg('Indiquez votre nom.', false); $('nom').focus(); return; }
+    if (!nom) { msg('Choisissez votre nom.', false); $('nom').focus(); return; }
     if (km === '' || +km < 0) { msg('Indiquez le kilométrage.', false); $('km').focus(); return; }
     if (!choix('essence')) { msg("Choisissez le niveau d'essence.", false); return; }
     if (!choix('proprete')) { msg("Choisissez l'état de propreté.", false); return; }

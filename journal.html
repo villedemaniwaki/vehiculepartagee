@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b5fa5">
+<meta name="theme-color" content="#016dc8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <meta name="robots" content="noindex">
 <title>Voiture partagée · Journal de bord</title>
 </head>
 <body class="large">
 <header><div class="hwrap">
-  <div class="logo"><img src="logo.png" alt="Ville de Maniwaki" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'M'}))"></div>
-  <div><p class="ville">Ville de Maniwaki</p><h1 id="titre">Voiture partagée</h1></div>
+  <img class="logo-ville" src="logo.png" alt="Ville de Maniwaki" width="200" height="84">
+  <h1 id="titre">Voiture partagée</h1>
 </div></header>
 <main>
 <section class="carte" id="vConnexion">
@@ -33,7 +33,7 @@
     <div class="barre">
       <h2 style="margin:0">Journal de bord</h2>
       <div class="actions">
-        <button class="sec" id="bCsv" type="button">Exporter en CSV</button>
+        <button class="sec" id="bPdf" type="button">Exporter en PDF</button>
         <button class="sec" id="bDeco" type="button">Se déconnecter</button>
       </div>
     </div>
@@ -53,6 +53,8 @@
 </main>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@5.0.9/dist/jspdf.plugin.autotable.min.js"></script>
 <script src="journal.js"></script>
 </body>
 </html>

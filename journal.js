@@ -91,18 +91,69 @@
   });
   $('bDeco').addEventListener('click', () => sb.auth.signOut());
 
-  // Export CSV des fiches affichées (séparateur « ; » pour Excel en français)
-  $('bCsv').addEventListener('click', () => {
-    const cols = [['created_at', 'Date'], ['nom', 'Nom'], ['motif', 'Destination'], ['km', 'Km au départ'], ['parcourus', 'Km parcourus'],
-      ['essence', 'Essence'], ['proprete', 'Propreté'], ['dommage', 'Dommage'], ['dommage_desc', 'Description du dommage'], ['remarques', 'Remarques']];
-    const cell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-    const val = (r, c) => c === 'dommage' ? (r[c] ? 'Oui' : 'Non') : c === 'created_at' ? fmt(r[c]) : r[c];
-    const csv = '\ufeff' + [cols.map(c => cell(c[1])).join(';'), ...vues.map(r => cols.map(([c]) => cell(val(r, c))).join(';'))].join('\r\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    a.download = 'journal-voiture-' + jour(Date.now()) + '.csv';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  // Export PDF des fiches affichées (tient compte des filtres)
+  async function logoDataUrl() {
+    try {
+      const blob = await (await fetch('logo.png')).blob();
+      return await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(blob); });
+    } catch (e) { return null; }
+  }
+  // Les polices PDF standard ne connaissent pas les espaces insécables fines
+  const txt = v => String(v ?? '').replace(/[\u202f\u00a0]/g, ' ');
+
+  $('bPdf').addEventListener('click', async () => {
+    const J = window.jspdf;
+    if (!J || !(window.autoTable || J.jsPDF.API.autoTable)) { alert("L'outil PDF n'a pas pu se charger. Vérifiez la connexion et réessayez."); return; }
+    const b = $('bPdf'); b.disabled = true; b.textContent = 'Création du PDF…';
+    try {
+      const doc = new J.jsPDF({ orientation: 'landscape', unit: 'pt', format: 'letter' });
+      const W = doc.internal.pageSize.getWidth();
+      const bleu = [1, 109, 200];
+      // En-tête
+      doc.setFillColor(...bleu); doc.rect(0, 0, W, 70, 'F');
+      const logo = await logoDataUrl();
+      if (logo) doc.addImage(logo, 'PNG', 36, 12, 110, 46);
+      doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(20);
+      doc.text(txt('Journal de bord · ' + (C.NOM_VEHICULE || 'Voiture partagée')), logo ? 166 : 36, 43);
+      // Période et filtres
+      const du = $('fDu').value, au = $('fAu').value, t = $('fTexte').value.trim();
+      const filtres = [
+        du || au ? `Période : ${du || 'début'} au ${au || "aujourd'hui"}` : 'Période : toutes les fiches',
+        t ? `Recherche : « ${t} »` : '',
+        $('fDommage').checked ? 'Dommages seulement' : ''
+      ].filter(Boolean).join('   ·   ');
+      doc.setTextColor(33, 37, 41); doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+      doc.text(txt(filtres), 36, 92);
+      doc.text(txt('Généré le ' + fmt(Date.now())), W - 36, 92, { align: 'right' });
+      // Résumé
+      const total = vues.reduce((s, r) => s + (r.parcourus || 0), 0);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(12);
+      doc.text(txt(`${nb(vues.length)} départs   ·   ${nb(total)} km parcourus   ·   ${nb(vues.filter(r => r.dommage).length)} dommage(s) signalé(s)`), 36, 112);
+      // Tableau
+      const opts = {
+        startY: 124,
+        head: [['Date du départ', 'Nom', 'Destination ou motif', 'Km au départ', 'Km parcourus', 'Essence', 'Propreté', 'Dommage', 'Remarques']],
+        body: vues.map(r => [fmt(r.created_at), r.nom, r.motif, nb(r.km),
+          r.parcourus === null ? (r === fiches[0] ? 'en cours' : '–') : nb(r.parcourus),
+          r.essence, r.proprete, r.dommage ? 'Oui : ' + (r.dommage_desc || '') : 'Non', r.remarques].map(txt)),
+        styles: { font: 'helvetica', fontSize: 9, cellPadding: 5, textColor: [33, 37, 41], lineColor: [217, 212, 202], lineWidth: 0.5 },
+        headStyles: { fillColor: [43, 43, 43], textColor: 255, fontStyle: 'bold' },
+        alternateRowStyles: { fillColor: [247, 245, 240] },
+        columnStyles: { 0: { cellWidth: 108 }, 3: { halign: 'right', cellWidth: 62 }, 4: { halign: 'right', cellWidth: 62 }, 5: { cellWidth: 48 }, 6: { cellWidth: 60 } },
+        margin: { left: 36, right: 36, bottom: 40 },
+        didParseCell: d => { if (d.section === 'body' && d.column.index === 7 && String(d.cell.raw).startsWith('Oui')) { d.cell.styles.textColor = [198, 40, 40]; d.cell.styles.fontStyle = 'bold'; } },
+        didDrawPage: () => {
+          const H = doc.internal.pageSize.getHeight();
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(95, 99, 104);
+          doc.text(txt('Ville de Maniwaki · Voiture partagée'), 36, H - 20);
+          doc.text(txt('Page ' + doc.getNumberOfPages()), W - 36, H - 20, { align: 'right' });
+        }
+      };
+      if (window.autoTable) window.autoTable(doc, opts); else doc.autoTable(opts);
+      doc.save('journal-voiture-' + jour(Date.now()) + '.pdf');
+    } finally {
+      b.disabled = false; b.textContent = 'Exporter en PDF';
+    }
   });
 
   sb.auth.onAuthStateChange((_ev, session) => afficher(!!session));

@@ -1,66 +1,64 @@
-/* Thème Ville de Maniwaki : blanc, bleu et bleu pâle.
-   Ajustez les trois couleurs ci-dessous au besoin. */
+/* Thème Ville de Maniwaki, repris du site ville.maniwaki.qc.ca :
+   bleu #016dc8, jaune pâle #fff691, fond sable, police Manrope. */
 :root{
-  --bleu:#0b5fa5;        /* bleu principal */
-  --bleu-pale:#5fb3e4;   /* bleu pâle du logo */
-  --bleu-fonce:#08406f;
-  --fond:#f3f8fc;
+  --bleu:#016dc8;        /* bleu principal du site de la Ville */
+  --bleu-pale:#fff691;   /* jaune pâle, couleur secondaire du site */
+  --bleu-fonce:#0157a0;
+  --anthracite:#2b2b2b;
+  --fond:#efece6;
   --carte:#ffffff;
-  --encre:#0d2236;
-  --gris:#5a6b7d;
-  --ligne:#d4e2ee;
+  --encre:#212529;
+  --gris:#5f6368;
+  --ligne:#d9d4ca;
   --alerte:#c62828;
   --ok:#1f7a4d;
   color-scheme:light;
 }
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--fond);color:var(--encre);font:16px/1.55 "Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
-header{background:var(--bleu);color:#fff;padding:22px 16px 26px;border-bottom:6px solid var(--bleu-pale)}
-.hwrap{max-width:720px;margin:auto;display:flex;gap:14px;align-items:center}
-.logo{flex:none;width:56px;height:56px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden}
-.logo img{width:100%;height:100%;object-fit:contain}
-.logo span{font:800 22px "Montserrat",sans-serif;color:var(--bleu)}
-.ville{font-size:13px;letter-spacing:.02em;color:#d7ebf8;margin:0}
-h1{font:800 clamp(28px,7vw,40px)/1.05 "Montserrat",sans-serif;margin:2px 0 0}
-h2{font:700 21px/1.2 "Montserrat",sans-serif;margin:0 0 12px}
-main{max-width:720px;margin:-14px auto 0;padding:0 12px 48px}
-.carte{background:var(--carte);border-radius:16px;padding:22px 18px;margin-bottom:14px;box-shadow:0 2px 10px rgba(11,95,165,.08)}
+body{margin:0;background:var(--fond);color:var(--encre);font:16px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+header{background:var(--bleu);color:#fff;padding:18px 16px 0}
+.hwrap{max-width:720px;margin:auto;display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.logo-ville{height:56px;width:auto}
+h1{font:700 clamp(22px,5.5vw,30px)/1.1 Manrope,sans-serif;margin:0;background:var(--anthracite);color:#fff;padding:12px 44px 12px 18px;clip-path:polygon(0 0,100% 0,calc(100% - 26px) 100%,0 100%);text-transform:uppercase;letter-spacing:.01em;margin-bottom:-22px;position:relative;z-index:1}
+h2{font:700 21px/1.2 Manrope,sans-serif;margin:0 0 12px}
+main{max-width:720px;margin:0 auto;padding:36px 16px 48px}
+.carte{background:var(--carte);border-radius:4px;padding:22px 18px;margin-bottom:14px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
 label,legend{display:block;font-weight:700;margin-bottom:6px}
 .hint{color:var(--gris);font-weight:400;font-size:14px}
 .q,fieldset{margin:0 0 20px}
 fieldset{border:0;padding:0}
 input[type=text],input[type=number],input[type=email],input[type=password],textarea{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--ligne);background:#fff;color:inherit;min-height:46px}
 textarea{min-height:90px;resize:vertical}
-:focus-visible{outline:3px solid var(--bleu-pale);outline-offset:2px}
+:focus-visible{outline:3px solid #f5c400;outline-offset:2px}
 .seg{display:flex;flex-wrap:wrap;gap:8px}
 .seg label{margin:0;font-weight:600}
 .seg input{position:absolute;opacity:0;pointer-events:none}
 .seg span{display:inline-flex;align-items:center;justify-content:center;min-height:46px;min-width:56px;padding:8px 14px;border-radius:10px;border:2px solid var(--ligne);cursor:pointer;background:#fff}
 .seg input:checked+span{background:var(--bleu);border-color:var(--bleu);color:#fff}
-.seg input:focus-visible+span{outline:3px solid var(--bleu-pale);outline-offset:2px}
+.seg input:focus-visible+span{outline:3px solid #f5c400;outline-offset:2px}
 .essence{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 .deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
-button,.btn{font:700 17px "Source Sans 3",sans-serif;border:0;border-radius:12px;padding:14px 20px;min-height:52px;cursor:pointer;background:var(--bleu);color:#fff;width:100%;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button,.btn{font:700 17px Manrope,sans-serif;border:0;border-radius:4px;padding:14px 20px;min-height:52px;cursor:pointer;background:var(--bleu);color:#fff;width:100%;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 button:hover{background:var(--bleu-fonce)}
 button.sec{background:#fff;color:var(--bleu);border:2px solid var(--bleu);width:auto;min-height:44px;padding:8px 16px;font-size:15px}
 button:disabled{opacity:.6;cursor:progress}
 .msg{padding:12px 14px;border-radius:10px;margin-top:12px;display:none}
 .msg.ok{display:block;background:#e3f4ea;color:var(--ok);font-weight:600}
 .msg.err{display:block;background:#fdeaea;color:var(--alerte);font-weight:600}
-.dernier{background:#e6f2fb;border-left:4px solid var(--bleu-pale);padding:10px 12px;border-radius:8px;margin-bottom:18px;font-size:15px;display:none}
+.dernier{background:#fefce6;border-left:4px solid var(--bleu);padding:10px 12px;border-radius:8px;margin-bottom:18px;font-size:15px;display:none}
 .cache{display:none}
 .note{font-size:13px;color:var(--gris);text-align:center}
 .barre{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
-.stats div{background:var(--carte);border-radius:14px;padding:14px;border-top:4px solid var(--bleu-pale)}
-.stats b{display:block;font:800 24px/1.1 "Montserrat",sans-serif;color:var(--bleu)}
+.stats div{background:var(--carte);border-radius:4px;padding:14px;border-top:4px solid var(--bleu)}
+.stats b{display:block;font:800 24px/1.1 Manrope,sans-serif;color:var(--bleu)}
 .stats span{color:var(--gris);font-size:13px}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--ligne);vertical-align:top}
 th{color:var(--gris);font-weight:600}
 .tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:13px;font-weight:700}
-.tag.d{background:#dcecf9;color:var(--bleu-fonce)}
+.tag.d{background:#e1eefa;color:var(--bleu-fonce)}
 .tag.r{background:#e8f6ee;color:var(--ok)}
 .tag.x{background:var(--alerte);color:#fff}
 .small{font-size:13px;color:var(--gris)}
@@ -77,8 +75,9 @@ input[type=date]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border
 .coche{display:flex;align-items:center;gap:8px;min-height:46px;font-weight:600;margin:0;white-space:nowrap}
 .coche input{width:20px;height:20px;accent-color:var(--bleu)}
 th.n,td.n{text-align:right;white-space:nowrap}
-tbody tr:hover{background:#f3f8fc}
+tbody tr:hover{background:#fefce6}
 td.date{white-space:nowrap}
 @media(min-width:900px){body.large .stats{grid-template-columns:repeat(4,minmax(0,1fr))}body.large table{font-size:15px}}
 @media(max-width:800px){.filtres{grid-template-columns:repeat(2,minmax(0,1fr))}.filtres>div:first-child{grid-column:1/-1}}
 @media(max-width:600px){td.n{text-align:start}}
+select{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--ligne);background:#fff;color:inherit;min-height:46px}

@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b5fa5">
+<meta name="theme-color" content="#016dc8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <title>Voiture partagée · Fiche du véhicule</title>
 </head>
 <body>
 <header><div class="hwrap">
-  <div class="logo"><img src="logo.png" alt="Ville de Maniwaki" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'M'}))"></div>
-  <div><p class="ville">Ville de Maniwaki</p><h1 id="titre">Voiture partagée</h1></div>
+  <img class="logo-ville" src="logo.png" alt="Ville de Maniwaki" width="200" height="84">
+  <h1 id="titre">Voiture partagée</h1>
 </div></header>
 <main>
 <section class="carte">
@@ -20,7 +20,7 @@
   <form id="f" novalidate>
     <div class="q">
       <label for="nom">Votre nom</label>
-      <input type="text" id="nom" autocomplete="name" maxlength="100" required>
+      <select id="nom" required><option value="">Chargement de la liste…</option></select>
     </div>
 
 
