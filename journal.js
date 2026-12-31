@@ -16,6 +16,7 @@
 
   let fiches = [];   // toutes les fiches, de la plus récente à la plus ancienne
   let vues = [];     // fiches après filtres
+  let signalements = []; // problèmes signalés, du plus récent au plus ancien
 
   function afficher(connecte) {
     $('vConnexion').classList.toggle('cache', connecte);
@@ -29,6 +30,7 @@
       const { data: u } = await sb.auth.getUser();
       $('lignes').innerHTML = '<tr><td colspan="9">Vous êtes connecté avec ' + esc(u?.user?.email) +
         ', mais ce courriel n\'est pas inscrit comme gestionnaire. Ajoutez-le dans Supabase (table « gestionnaires »).</td></tr>';
+      $('vSignalements').classList.add('cache');
       return;
     }
     const { data, error } = await sb.from('fiches').select('*').order('created_at', { ascending: false }).limit(5000);
@@ -41,7 +43,54 @@
     });
     $('info').textContent = fiches.length >= 5000 ? 'Les 5 000 fiches les plus récentes sont chargées.' : '';
     filtrer();
+    chargerSignalements();
   }
+
+  // Problèmes signalés par le bouton de la page du code QR
+  async function chargerSignalements() {
+    const { data, error } = await sb.from('signalements').select('*').order('created_at', { ascending: false }).limit(1000);
+    if (error) {
+      console.error(error);
+      $('signalements').innerHTML = '<p class="small">Impossible de lire les signalements. Si vous venez d\'installer cette version, lancez signalements.sql dans Supabase.</p>';
+      return;
+    }
+    signalements = data;
+    rendreSignalements();
+  }
+
+  // Dernier départ avant le signalement : probablement le trajet en cause
+  const departAvant = s => fiches.find(f => Date.parse(f.created_at) <= Date.parse(s.created_at));
+
+  function carteSignalement(s) {
+    const d = departAvant(s);
+    return `<div class="sig${s.regle_le ? '' : s.roulable ? ' ouvert' : ' ouvert grave'}">
+      <div><b>${esc(s.categorie)}</b> ${s.roulable ? '<span class="tag d">Peut rouler</span>' : '<span class="tag x">Ne pas utiliser</span>'}
+        <p class="desc">${esc(s.description)}</p>
+        <p class="small">Signalé par ${esc(s.nom)}, ${esc(fmt(s.created_at))}.${d ? ` Dernier départ : ${esc(d.nom)}, ${esc(fmt(d.created_at))}, ${esc(nb(d.km))} km.` : ''}${s.regle_le ? ` Réglé le ${esc(fmt(s.regle_le))}.` : ''}</p></div>
+      <button type="button" class="sec" data-id="${esc(s.id)}" data-regler="${s.regle_le ? '' : '1'}">${s.regle_le ? 'Rouvrir' : 'Marquer comme réglé'}</button>
+    </div>`;
+  }
+
+  function rendreSignalements() {
+    const ouverts = signalements.filter(s => !s.regle_le), regles = signalements.filter(s => s.regle_le);
+    $('signalements').innerHTML = ouverts.length ? ouverts.map(carteSignalement).join('') : '<p class="small">Aucun problème en cours.</p>';
+    $('regles').classList.toggle('cache', !regles.length);
+    $('reglesTitre').textContent = `Problèmes réglés (${regles.length})`;
+    $('reglesListe').innerHTML = regles.map(carteSignalement).join('');
+  }
+
+  $('vSignalements').addEventListener('click', async e => {
+    const b = e.target.closest('button[data-id]');
+    if (!b) return;
+    b.disabled = true;
+    const { data, error } = await sb.from('signalements')
+      .update({ regle_le: b.dataset.regler ? new Date().toISOString() : null }).eq('id', b.dataset.id).select('id');
+    const echec = error || !data.length;
+    $('msgS').textContent = echec ? "Le changement n'a pas été enregistré. Rechargez la page et réessayez." : '';
+    $('msgS').className = echec ? 'msg err' : 'msg';
+    if (echec) { b.disabled = false; return; }
+    chargerSignalements();
+  });
 
   function filtrer() {
     const t = $('fTexte').value.trim().toLowerCase();
@@ -149,7 +198,23 @@
           doc.text(txt('Page ' + doc.getNumberOfPages()), W - 36, H - 20, { align: 'right' });
         }
       };
-      if (window.autoTable) window.autoTable(doc, opts); else doc.autoTable(opts);
+      const tableau = o => { if (window.autoTable) window.autoTable(doc, o); else doc.autoTable(o); };
+      tableau(opts);
+      // Problèmes signalés pendant la période (la recherche ne s'y applique pas)
+      const sig = signalements.filter(s => { const j = jour(s.created_at); return !(du && j < du) && !(au && j > au); });
+      if (sig.length) {
+        let y = doc.lastAutoTable.finalY + 30;
+        if (y > doc.internal.pageSize.getHeight() - 110) { doc.addPage(); y = 50; }
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(33, 37, 41);
+        doc.text(txt('Problèmes signalés pendant la période'), 36, y);
+        tableau({
+          ...opts, startY: y + 10,
+          head: [['Date', 'Signalé par', 'Type', 'Description', 'Peut rouler', 'Réglé le']],
+          body: sig.map(s => [fmt(s.created_at), s.nom, s.categorie, s.description, s.roulable ? 'Oui' : 'Non ou incertain', s.regle_le ? fmt(s.regle_le) : 'En cours'].map(txt)),
+          columnStyles: { 0: { cellWidth: 108 }, 1: { cellWidth: 100 }, 2: { cellWidth: 100 }, 4: { cellWidth: 70 }, 5: { cellWidth: 108 } },
+          didParseCell: d => { if (d.section === 'body' && ((d.column.index === 4 && d.cell.raw !== 'Oui') || (d.column.index === 5 && d.cell.raw === 'En cours'))) { d.cell.styles.textColor = [198, 40, 40]; d.cell.styles.fontStyle = 'bold'; } }
+        });
+      }
       doc.save('journal-voiture-' + jour(Date.now()) + '.pdf');
     } finally {
       b.disabled = false; b.textContent = 'Exporter en PDF';

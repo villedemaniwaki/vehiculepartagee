@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#016dc8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 <meta name="robots" content="noindex">
 <title>Voiture partagée · Journal de bord</title>
 </head>
@@ -29,6 +29,12 @@
 
 <div id="vJournal" class="cache">
   <div class="stats" id="stats"></div>
+  <section class="carte" id="vSignalements">
+    <h2>Problèmes signalés</h2>
+    <div id="signalements"><p class="small">Chargement…</p></div>
+    <details id="regles" class="cache"><summary id="reglesTitre"></summary><div id="reglesListe"></div></details>
+    <div class="msg" id="msgS" role="status" aria-live="polite"></div>
+  </section>
   <section class="carte">
     <div class="barre">
       <h2 style="margin:0">Journal de bord</h2>
@@ -51,10 +57,10 @@
   </section>
 </div>
 </main>
-<script src="config.js?v=3"></script>
+<script src="config.js?v=4"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@5.0.9/dist/jspdf.plugin.autotable.min.js"></script>
-<script src="journal.js?v=3"></script>
+<script src="journal.js?v=4"></script>
 </body>
 </html>

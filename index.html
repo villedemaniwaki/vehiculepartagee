@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#016dc8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 <title>Voiture partagée · Fiche du véhicule</title>
 </head>
 <body>
@@ -15,7 +15,50 @@
   <h1 id="titre">Voiture partagée</h1>
 </div></header>
 <main>
-<section class="carte">
+<div class="avert cache" id="avert" role="alert"></div>
+<section class="carte signaler" id="vBouton">
+  <p><strong>Un problème avec la voiture&nbsp;?</strong> Au retour ou en tout temps, sans refaire la fiche.</p>
+  <button type="button" class="danger" id="bSignaler">Signaler un problème</button>
+</section>
+
+<section class="carte cache" id="vProbleme">
+  <h2 id="pTitre" tabindex="-1">Signaler un problème</h2>
+  <form id="fp" novalidate>
+    <div class="q">
+      <label for="pNom">Votre nom</label>
+      <select id="pNom" required><option value="">Chargement de la liste…</option></select>
+    </div>
+    <fieldset>
+      <legend>Type de problème</legend>
+      <div class="seg">
+        <label><input type="radio" name="categorie" value="Freins"><span>Freins</span></label>
+        <label><input type="radio" name="categorie" value="Pneus"><span>Pneus</span></label>
+        <label><input type="radio" name="categorie" value="Direction"><span>Direction</span></label>
+        <label><input type="radio" name="categorie" value="Moteur ou voyant"><span>Moteur ou voyant</span></label>
+        <label><input type="radio" name="categorie" value="Lumières"><span>Lumières</span></label>
+        <label><input type="radio" name="categorie" value="Carrosserie ou vitres"><span>Carrosserie ou vitres</span></label>
+        <label><input type="radio" name="categorie" value="Autre"><span>Autre</span></label>
+      </div>
+    </fieldset>
+    <div class="q">
+      <label for="pDesc">Décrivez le problème</label>
+      <textarea id="pDesc" maxlength="1000" placeholder="Ex. : les freins répondent mal, la pédale est molle…"></textarea>
+    </div>
+    <fieldset>
+      <legend>La voiture peut-elle rouler de façon sécuritaire&nbsp;?</legend>
+      <div class="seg">
+        <label><input type="radio" name="roulable" value="oui"><span>Oui</span></label>
+        <label><input type="radio" name="roulable" value="non"><span>Non, ou je ne suis pas certain</span></label>
+      </div>
+    </fieldset>
+    <button type="submit" class="danger" id="pEnvoyer">Envoyer le signalement</button>
+  </form>
+  <div class="msg" id="pMsg" role="status" aria-live="polite"></div>
+  <button type="button" class="sec retour" id="bRetour">Retour à la fiche de départ</button>
+</section>
+
+<section class="carte" id="vFiche">
+  <h2>Fiche de départ</h2>
   <div class="dernier" id="dernier"></div>
   <form id="f" novalidate>
     <div class="q">
@@ -65,6 +108,7 @@
     <div class="q cache" id="boiteDommage">
       <label for="dDesc">Décrivez le dommage ou le problème</label>
       <textarea id="dDesc" maxlength="1000" placeholder="Ex. : égratignure portière arrière gauche, voyant moteur allumé…"></textarea>
+      <p class="small">Pour avertir aussi les prochains usagers, utilisez «&nbsp;Signaler un problème&nbsp;» en haut de la page.</p>
     </div>
 
     <div class="q">
@@ -76,10 +120,10 @@
     <div class="msg" id="msg" role="status" aria-live="polite"></div>
   </form>
 </section>
-<p class="note">À remplir au départ, avant de prendre la voiture. La date et l'heure sont ajoutées automatiquement.</p>
+<p class="note" id="note">À remplir au départ, avant de prendre la voiture. La date et l'heure sont ajoutées automatiquement.</p>
 </main>
-<script src="config.js?v=3"></script>
+<script src="config.js?v=4"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
